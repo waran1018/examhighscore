@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>福州市中考中招信息系统 - 地生会考成绩查询</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    background: #f0f2f5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .header {
+    background: #1a5fb4;
+    color: white;
+    padding: 12px 0;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .sub-header {
+    background: #e8f0fe;
+    color: #1a5fb4;
+    padding: 8px 0;
+    text-align: center;
+    font-size: 14px;
+    border-bottom: 1px solid #c5d9f8;
+  }
+  .container {
+    max-width: 520px;
+    margin: 40px auto;
+    background: white;
+    border-radius: 4px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+  .form-header {
+    background: #f8f9fa;
+    padding: 20px 30px;
+    border-bottom: 1px solid #e9ecef;
+  }
+  .form-header h2 {
+    font-size: 18px;
+    color: #333;
+    font-weight: 600;
+  }
+  .form-header .notice {
+    font-size: 12px;
+    color: #dc3545;
+    margin-top: 6px;
+  }
+  .form-body {
+    padding: 30px;
+  }
+  .form-group {
+    margin-bottom: 20px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 14px;
+    color: #333;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .form-group label .required {
+    color: #dc3545;
+    margin-left: 2px;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #333;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus {
+    outline: none;
+    border-color: #1a5fb4;
+    box-shadow: 0 0 0 3px rgba(26,95,180,0.1);
+  }
+  .form-group input::placeholder {
+    color: #adb5bd;
+  }
+  .btn-group {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .btn {
+    flex: 1;
+    padding: 12px 0;
+    border: none;
+    border-radius: 4px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .btn-primary {
+    background: #1a5fb4;
+    color: white;
+  }
+  .btn-primary:hover {
+    background: #154a8c;
+  }
+  .btn-secondary {
+    background: #6c757d;
+    color: white;
+  }
+  .btn-secondary:hover {
+    background: #545b62;
+  }
+  .result-container {
+    display: none;
+    max-width: 600px;
+    margin: 30px auto;
+    background: white;
+    border-radius: 4px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+  .result-header {
+    background: #1a5fb4;
+    color: white;
+    padding: 16px 30px;
+    text-align: center;
+  }
+  .result-header h2 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+  .result-body {
+    padding: 30px;
+  }
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px dashed #e9ecef;
+    font-size: 14px;
+  }
+  .info-row .label {
+    color: #666;
+  }
+  .info-row .value {
+    color: #333;
+    font-weight: 500;
+  }
+  .score-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-size: 14px;
+  }
+  .score-table th {
+    background: #f8f9fa;
+    padding: 12px;
+    text-align: center;
+    border: 1px solid #dee2e6;
+    color: #333;
+    font-weight: 600;
+  }
+  .score-table td {
+    padding: 14px 12px;
+    text-align: center;
+    border: 1px solid #dee2e6;
+    color: #333;
+  }
+  .score-table .subject {
+    font-weight: 600;
+    background: #f8f9fa;
+  }
+  .score-table .score {
+    font-size: 20px;
+    font-weight: bold;
+    color: #1a5fb4;
+  }
+  .score-table .converted {
+    font-size: 16px;
+    color: #28a745;
+    font-weight: 600;
+  }
+  .total-row {
+    background: #e8f0fe;
+    font-weight: bold;
+  }
+  .total-row td {
+    color: #1a5fb4;
+    font-size: 16px;
+  }
+  .footer-note {
+    margin-top: 20px;
+    padding: 12px;
+    background: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #856404;
+    line-height: 1.6;
+  }
+  .back-btn {
+    display: block;
+    width: 200px;
+    margin: 24px auto 0;
+    padding: 10px 0;
+    background: #6c757d;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .back-btn:hover {
+    background: #545b62;
+  }
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(255,255,255,0.85);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+  }
+  .loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #e9ecef;
+    border-top-color: #1a5fb4;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  .loading-text {
+    margin-top: 16px;
+    color: #666;
+    font-size: 14px;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .page-footer {
+    margin-top: auto;
+    background: #f8f9fa;
+    padding: 16px;
+    text-align: center;
+    font-size: 12px;
+    color: #6c757d;
+    border-top: 1px solid #e9ecef;
+  }
+  .error-msg {
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 4px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">福州市中考中招信息系统</div>
+<div class="sub-header">2026年福州市八年级地理、生物学学业水平考试成绩查询</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">正在查询成绩，请稍候...</div>
+</div>
+
+<div class="container" id="queryForm">
+  <div class="form-header">
+    <h2>成绩查询</h2>
+    <div class="notice">提示：八年级考生输入准考证号、学籍辅号和姓名进行登录查询</div>
+  </div>
+  <div class="form-body">
+    <div class="form-group">
+      <label>姓名<span class="required">*</span></label>
+      <input type="text" id="studentName" placeholder="请输入考生姓名" maxlength="10">
+      <div class="error-msg" id="nameError">请输入姓名</div>
+    </div>
+    <div class="form-group">
+      <label>准考证号<span class="required">*</span></label>
+      <input type="text" id="examNum" placeholder="请输入准考证号" maxlength="20">
+      <div class="error-msg" id="examError">请输入准考证号</div>
+    </div>
+    <div class="form-group">
+      <label>学籍辅号<span class="required">*</span></label>
+      <input type="text" id="studentId" placeholder="请输入学籍辅号" maxlength="20">
+      <div class="error-msg" id="idError">请输入学籍辅号</div>
+    </div>
+    <div class="form-group">
+      <label>毕业学校</label>
+      <input type="text" id="schoolName" placeholder="请输入毕业学校名称" maxlength="50">
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="queryScore()">查询成绩</button>
+      <button class="btn btn-secondary" onclick="resetForm()">重置</button>
+    </div>
+  </div>
+</div>
+
+<div class="result-container" id="resultContainer">
+  <div class="result-header">
+    <h2>2026年福州市八年级地理、生物学考试成绩单</h2>
+  </div>
+  <div class="result-body">
+    <div class="info-row">
+      <span class="label">姓名</span>
+      <span class="value" id="resName"></span>
+    </div>
+    <div class="info-row">
+      <span class="label">准考证号</span>
+      <span class="value" id="resExamNum"></span>
+    </div>
+    <div class="info-row">
+      <span class="label">学籍辅号</span>
+      <span class="value" id="resStudentId"></span>
+    </div>
+    <div class="info-row">
+      <span class="label">毕业学校</span>
+      <span class="value" id="resSchool"></span>
+    </div>
+    <div class="info-row">
+      <span class="label">考试年份</span>
+      <span class="value">2026年</span>
+    </div>
+
+    <table class="score-table">
+      <thead>
+        <tr>
+          <th style="width:25%">科目</th>
+          <th style="width:25%">卷面成绩</th>
+          <th style="width:25%">折分成绩</th>
+          <th style="width:25%">折算比例</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="subject">地理</td>
+          <td class="score" id="geoScore"></td>
+          <td class="converted" id="geoConverted"></td>
+          <td>30%</td>
+        </tr>
+        <tr>
+          <td class="subject">生物学</td>
+          <td class="score" id="bioScore"></td>
+          <td class="converted" id="bioConverted"></td>
+          <td>30%</td>
+        </tr>
+        <tr class="total-row">
+          <td>合计</td>
+          <td id="totalRaw"></td>
+          <td id="totalConverted"></td>
+          <td>-</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer-note">
+      <strong>说明：</strong><br>
+      1. 地理、生物学卷面满分均为100分，按卷面成绩的30%作为投档分计入中考总分。<br>
+      2. 折分成绩保留小数点后一位，按以下规则舍入：小于0.25的小数舍去为0；大于或等于0.25且小于0.75的小数整成0.5；大于或等于0.75的小数进1。<br>
+      3. 考生如对本人成绩有疑异，可于规定时间内到原报名学校或县（市）区中招办申请核查分数。<br>
+      4. 本成绩仅当届有效，缺考或成绩为E的考生须重新参加考试。
+    </div>
+
+    <button class="back-btn" onclick="goBack()">返回查询页面</button>
+  </div>
+</div>
+
+<div class="page-footer">
+  福州市中招办 | 技术支持电话：0591-83336611<br>
+  建议使用谷歌或火狐浏览器访问本系统
+</div>
+
+<script>
+  function queryScore() {
+    const name = document.getElementById('studentName').value.trim();
+    const examNum = document.getElementById('examNum').value.trim();
+    const studentId = document.getElementById('studentId').value.trim();
+    const school = document.getElementById('schoolName').value.trim();
+
+    let hasError = false;
+    document.getElementById('nameError').style.display = name ? 'none' : 'block';
+    document.getElementById('examError').style.display = examNum ? 'none' : 'block';
+    document.getElementById('idError').style.display = studentId ? 'none' : 'block';
+    if (!name || !examNum || !studentId) return;
+
+    document.getElementById('loadingOverlay').style.display = 'flex';
+
+    setTimeout(() => {
+      const geoRaw = Math.floor(Math.random() * 21) + 80;
+      const bioRaw = Math.floor(Math.random() * 21) + 80;
+      const geoConv = Math.round(geoRaw * 0.3 * 10) / 10;
+      const bioConv = Math.round(bioRaw * 0.3 * 10) / 10;
+      const totalRaw = geoRaw + bioRaw;
+      const totalConv = Math.round((geoConv + bioConv) * 10) / 10;
+
+      document.getElementById('resName').textContent = name;
+      document.getElementById('resExamNum').textContent = examNum;
+      document.getElementById('resStudentId').textContent = studentId;
+      document.getElementById('resSchool').textContent = school || '未填写';
+      document.getElementById('geoScore').textContent = geoRaw;
+      document.getElementById('geoConverted').textContent = geoConv;
+      document.getElementById('bioScore').textContent = bioRaw;
+      document.getElementById('bioConverted').textContent = bioConv;
+      document.getElementById('totalRaw').textContent = totalRaw;
+      document.getElementById('totalConverted').textContent = totalConv;
+
+      document.getElementById('loadingOverlay').style.display = 'none';
+      document.getElementById('queryForm').style.display = 'none';
+      document.getElementById('resultContainer').style.display = 'block';
+      window.scrollTo(0, 0);
+    }, 1500 + Math.random() * 1000);
+  }
+
+  function resetForm() {
+    document.getElementById('studentName').value = '';
+    document.getElementById('examNum').value = '';
+    document.getElementById('studentId').value = '';
+    document.getElementById('schoolName').value = '';
+    document.querySelectorAll('.error-msg').forEach(e => e.style.display = 'none');
+  }
+
+  function goBack() {
+    document.getElementById('resultContainer').style.display = 'none';
+    document.getElementById('queryForm').style.display = 'block';
+    resetForm();
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll('input').forEach(input => {
+    input.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') queryScore();
+    });
+  });
+</script>
+
+</body>
+</html>
